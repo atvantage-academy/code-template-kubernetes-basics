@@ -1,0 +1,7 @@
+# Deklarativ statt `kubectl create configmap frontend-config --from-literal=…`
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+data:
+  API_BASE_URL: http://recipes-backend.127.0.0.1.nip.io
