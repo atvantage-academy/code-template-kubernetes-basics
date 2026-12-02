@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recipes-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recipes-backend
+  template:
+    metadata:
+      labels:
+        app: recipes-backend
+    spec:
+      containers:
+        - name: recipes-backend
+          image: ralfueberfuhr/recipes-backend:latest-dev
+          ports:
+            - containerPort: 8080
