@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recipes-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recipes-frontend
+  template:
+    metadata:
+      labels:
+        app: recipes-frontend
+    spec:
+      containers:
+        - name: recipes-frontend
+          image: ralfueberfuhr/recipes-frontend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: API_BASE_URL
+              value: http://recipes-backend.127.0.0.1.nip.io
