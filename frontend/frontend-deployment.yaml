@@ -19,4 +19,4 @@ spec:
             - containerPort: 8080
           env:
             - name: API_BASE_URL
-              value: http://recipes-backend.127.0.0.1.nip.io
+              value: https://<backend-host>
