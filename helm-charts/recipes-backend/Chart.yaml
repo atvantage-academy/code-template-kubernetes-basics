@@ -1,0 +1,10 @@
+apiVersion: v2
+name: recipes-backend
+description: Backend der Rezeptverwaltung, mit der Datenbank als Abhängigkeit
+version: 0.1.0
+appVersion: "latest"
+type: application
+dependencies:
+  - name: recipes-db
+    version: "0.1.0"
+    repository: "file://../recipes-db"

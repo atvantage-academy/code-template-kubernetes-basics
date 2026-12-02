@@ -1,0 +1,8 @@
+image:
+  repository: ralfueberfuhr/recipes-backend
+  tag: latest
+replicas: 1
+database:
+  url: jdbc:postgresql://postgres:5432/recipes
+ingress:
+  host: recipes-backend.127.0.0.1.nip.io
