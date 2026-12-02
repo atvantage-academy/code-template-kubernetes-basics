@@ -37,4 +37,5 @@ spec:
           configMap:
             name: postgres-init-sql
         - name: data
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: postgres-data
