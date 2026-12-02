@@ -14,6 +14,21 @@ spec:
     spec:
       containers:
         - name: recipes-backend
-          image: ralfueberfuhr/recipes-backend:latest-dev
+          image: ralfueberfuhr/recipes-backend:latest
           ports:
             - containerPort: 8080
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://postgres:5432/recipes
+            # Die Schlüssel im Secret heißen anders als die Variablen – deshalb
+            # einzeln statt mit envFrom
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
