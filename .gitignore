@@ -1,0 +1,7 @@
+.DS_Store
+.idea/
+.vscode/
+*.iml
+# Von `helm dependency update` erzeugt – eine Kopie, kein Quelltext
+helm-charts/*/charts/
+helm-charts/*/Chart.lock
