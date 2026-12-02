@@ -1,0 +1,8 @@
+image:
+  repository: postgres
+  tag: "17-alpine"
+replicas: 1
+database:
+  name: recipes
+  user: recipes
+  password: recipes-secret-pw
