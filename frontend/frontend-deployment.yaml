@@ -23,3 +23,15 @@ spec:
                 configMapKeyRef:
                   name: frontend-config
                   key: API_BASE_URL
+          # NGINX hat keinen eigenen Health-Endpunkt – die Startseite genügt.
+          # Es startet sofort; eine Startup-Probe braucht es nicht.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5

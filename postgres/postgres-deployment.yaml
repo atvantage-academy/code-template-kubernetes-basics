@@ -27,6 +27,21 @@ spec:
                 name: postgres-secret
             - configMapRef:
                 name: postgres-config
+          # Beim ersten Start legt PostgreSQL das Datenverzeichnis an und führt
+          # init.sql aus – die Startup-Probe wartet darauf, ohne festen Vorlauf.
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-U", "recipes", "-d", "recipes"]
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "recipes"]
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "recipes", "-d", "recipes"]
+            periodSeconds: 5
           volumeMounts:
             - name: init-sql
               mountPath: /docker-entrypoint-initdb.d
