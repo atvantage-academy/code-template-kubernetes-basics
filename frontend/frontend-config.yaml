@@ -4,4 +4,4 @@ kind: ConfigMap
 metadata:
   name: frontend-config
 data:
-  API_BASE_URL: http://recipes-backend.127.0.0.1.nip.io
+  API_BASE_URL: https://<backend-host>
