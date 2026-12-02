@@ -1,0 +1,8 @@
+image:
+  repository: ralfueberfuhr/recipes-frontend
+  tag: latest
+replicas: 1
+apiBaseUrl: http://recipes-backend.127.0.0.1.nip.io
+# Hostname des Ingress – Minikube; im bereitgestellten Cluster nach dem Schema der Schulungsumgebung
+ingress:
+  host: recipes-frontend.127.0.0.1.nip.io

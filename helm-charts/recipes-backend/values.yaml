@@ -1,0 +1,9 @@
+image:
+  repository: ralfueberfuhr/recipes-backend
+  tag: latest
+replicas: 1
+database:
+  url: jdbc:postgresql://postgres:5432/recipes
+# Hostname des Ingress – Minikube; im bereitgestellten Cluster nach dem Schema der Schulungsumgebung
+ingress:
+  host: recipes-backend.127.0.0.1.nip.io

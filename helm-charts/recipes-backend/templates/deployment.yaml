@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recipes-backend
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      app: recipes-backend
+  template:
+    metadata:
+      labels:
+        app: recipes-backend
+    spec:
+      containers:
+        - name: recipes-backend
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_URL
+              value: {{ .Values.database.url }}
+            # Die Schlüssel im Secret heißen anders als die Variablen – deshalb
+            # einzeln statt mit envFrom
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+          # Die Health-Endpunkte liegen auf dem Management-Port 9000, nicht auf 8080.
+          # Die Startup-Probe gibt dem Start bis zu 150 s (30 × 5 s), meldet aber,
+          # sobald er fertig ist; erst danach laufen Liveness und Readiness.
+          startupProbe:
+            httpGet:
+              path: /q/health/started
+              port: 9000
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 9000
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 9000
+            periodSeconds: 5
