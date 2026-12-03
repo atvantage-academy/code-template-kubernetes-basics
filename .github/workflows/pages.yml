@@ -1,0 +1,79 @@
+# Veröffentlicht die Musterlösungen als GitHub Pages: je Übung der Pull Request
+# mit seiner Beschreibung und seinem Diff, für Kubernetes und den OpenShift-Ableger.
+#
+# Hintergrund: Bei manchen Kunden ist github.com gesperrt, github.io aber nicht.
+# Die Lösungen müssen deshalb auch ohne Zugriff auf die Pull Requests lesbar sein.
+#
+# Die Reihenfolge der Übungen ergibt sich aus der Kette der Pull Requests
+# (.github/seiten-erzeugen.py); eine neue Übung braucht hier keine Änderung.
+
+name: Musterlösungen veröffentlichen
+
+# Dieser Workflow liegt NUR auf main – die Lösungsbranches tragen keine
+# Infrastruktur. Ein Push auf einen Lösungsbranch löst deshalb NICHTS aus: Bei
+# push-Ereignissen nimmt GitHub die Workflow-Dateien des gepushten Branches.
+# Nach einer Änderung an den Lösungen am besten von Hand anstoßen:
+#
+#   gh workflow run pages.yml
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Einmal täglich, damit die Seiten den Lösungsbranches auch ohne Zutun folgen.
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  pages: write
+  id-token: write
+
+# Eine Veröffentlichung zur Zeit, und laufende nicht abbrechen.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rahmen und Lösungen holen
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # Die ganze Historie: Die Diffs entstehen gegen die gemeinsame Basis.
+          fetch-depth: 0
+
+      - name: Alle Lösungsbranches holen
+        run: git fetch --quiet --prune origin "+refs/heads/loesung/*:refs/remotes/origin/loesung/*"
+
+      - name: Pull Requests abfragen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Medientyp „full“: Die Beschreibung kommt zusätzlich als HTML (body_html).
+          gh api --paginate --slurp -H "Accept: application/vnd.github.full+json" \
+            "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
+            | jq 'add' > "$RUNNER_TEMP/prs.json"
+
+      - name: Seiten erzeugen
+        run: python3 .github/seiten-erzeugen.py "$RUNNER_TEMP/prs.json" . _site
+
+      - name: Pages vorbereiten
+        uses: actions/configure-pages@v5
+
+      - name: Ergebnis hochladen
+        uses: actions/upload-pages-artifact@v3
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.veroeffentlichung.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages ausliefern
+        id: veroeffentlichung
+        uses: actions/deploy-pages@v4
