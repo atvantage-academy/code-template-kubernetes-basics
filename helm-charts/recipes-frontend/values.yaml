@@ -1,0 +1,7 @@
+image:
+  repository: ralfueberfuhr/recipes-frontend
+  tag: latest
+replicas: 1
+apiBaseUrl: http://recipes-backend.127.0.0.1.nip.io
+ingress:
+  host: recipes-frontend.127.0.0.1.nip.io
