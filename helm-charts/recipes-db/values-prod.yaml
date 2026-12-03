@@ -1,0 +1,4 @@
+image:
+  tag: "17"
+database:
+  name: recipes_prod
