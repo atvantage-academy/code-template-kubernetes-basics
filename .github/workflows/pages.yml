@@ -1,79 +1,107 @@
-# Veröffentlicht die Musterlösungen als GitHub Pages: je Übung der Pull Request
-# mit seiner Beschreibung und seinem Diff, für Kubernetes und den OpenShift-Ableger.
-#
-# Hintergrund: Bei manchen Kunden ist github.com gesperrt, github.io aber nicht.
-# Die Lösungen müssen deshalb auch ohne Zugriff auf die Pull Requests lesbar sein.
-#
-# Die Reihenfolge der Übungen ergibt sich aus der Kette der Pull Requests
-# (.github/seiten-erzeugen.py); eine neue Übung braucht hier keine Änderung.
+name: Publish Pages
 
-name: Musterlösungen veröffentlichen
-
-# Dieser Workflow liegt NUR auf main – die Lösungsbranches tragen keine
-# Infrastruktur. Ein Push auf einen Lösungsbranch löst deshalb NICHTS aus: Bei
-# push-Ereignissen nimmt GitHub die Workflow-Dateien des gepushten Branches.
-# Nach einer Änderung an den Lösungen am besten von Hand anstoßen:
-#
-#   gh workflow run pages.yml
 on:
   push:
     branches:
       - main
-  schedule:
-    # Einmal täglich, damit die Seiten den Lösungsbranches auch ohne Zutun folgen.
-    - cron: "0 4 * * *"
+  # Die Musterlösungen (offene PRs aus loesung/…) erscheinen auf der Seite – auch eine, die
+  # auf einer anderen aufbaut (PR gegen loesung/…). pull_request_target läuft
+  # im Kontext von main – nur von dort darf in die Umgebung github-pages
+  # deployt werden. Der Inhalt der PRs wird dabei nur gelesen, nie ausgeführt.
+  pull_request_target:
+    branches:
+      - main
+      - 'loesung/**'
+    types: [opened, synchronize, reopened, edited, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pull-requests: read
   pages: write
   id-token: write
+  pull-requests: read
 
-# Eine Veröffentlichung zur Zeit, und laufende nicht abbrechen.
+# Jeder Lauf baut die komplette Seite. Deployments laufen nacheinander,
+# ein wartender Lauf ersetzt den vorherigen wartenden.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  bauen:
+  build:
+    env:
+      # Hier legt generate.py die erzeugte Seite ab.
+      SITE_DIR: .github/pages/.tmp/_site
+    # Ein gemergter PR löst ohnehin einen Push auf main aus.
+    if: >-
+      github.event_name != 'pull_request_target'
+      || github.event.action != 'closed'
+      || !github.event.pull_request.merged
     runs-on: ubuntu-latest
+
     steps:
-      - name: Rahmen und Lösungen holen
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          ref: main
-          # Die ganze Historie: Die Diffs entstehen gegen die gemeinsame Basis.
           fetch-depth: 0
 
-      - name: Alle Lösungsbranches holen
-        run: git fetch --quiet --prune origin "+refs/heads/loesung/*:refs/remotes/origin/loesung/*"
+      - name: Fetch pull request heads
+        run: git fetch --no-tags origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
 
-      - name: Pull Requests abfragen
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/pages/requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r .github/pages/requirements.txt
+
+      - name: Get pull request metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Medientyp „full“: Die Beschreibung kommt zusätzlich als HTML (body_html).
-          gh api --paginate --slurp -H "Accept: application/vnd.github.full+json" \
-            "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
-            | jq 'add' > "$RUNNER_TEMP/prs.json"
+          gh pr list \
+            --state all \
+            --limit 1000 \
+            --json number,title,state,mergeCommit,mergedAt,headRefOid,headRefName,baseRefName,isCrossRepository \
+            > "$RUNNER_TEMP/prs.json"
 
-      - name: Seiten erzeugen
-        run: python3 .github/seiten-erzeugen.py "$RUNNER_TEMP/prs.json" . _site
+      - name: Validate generator
+        run: python -m py_compile .github/pages/generate.py
 
-      - name: Pages vorbereiten
-        uses: actions/configure-pages@v5
+      - name: Generate site
+        run: python .github/pages/generate.py --with-prs
 
-      - name: Ergebnis hochladen
-        uses: actions/upload-pages-artifact@v3
+      - name: Verify generated site
+        run: |
+          test -f "$SITE_DIR/index.html"
+          test -f "$SITE_DIR/style.css"
+          test -f "$SITE_DIR/site.js"
+          test ! -f "$SITE_DIR/prs.json"
 
-  veroeffentlichen:
-    needs: bauen
-    runs-on: ubuntu-latest
+          echo "Generated files:"
+          find "$SITE_DIR" -maxdepth 4 -type f | sort
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ env.SITE_DIR }}
+          # Seiten wie .editorconfig.html beginnen mit einem Punkt.
+          include-hidden-files: true
+
+  deploy:
     environment:
       name: github-pages
-      url: ${{ steps.veroeffentlichung.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
     steps:
-      - name: Auf GitHub Pages ausliefern
-        id: veroeffentlichung
-        uses: actions/deploy-pages@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

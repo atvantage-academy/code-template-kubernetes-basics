@@ -18,14 +18,15 @@ hinzufügt.
 
 ➜ [Alle Lösungen ansehen](https://github.com/atvantage-academy/code-template-kubernetes-basics/pulls)
 
-Dieselben Lösungen gibt es als Seiten – je Übung die Beschreibung und der Diff, für
-Kubernetes und OpenShift. Sie sind auch dort erreichbar, wo github.com gesperrt ist:
+Dieselben Lösungen gibt es als Seiten – je Pull Request eine Version mit Dateibaum und
+Diff, für Kubernetes und OpenShift. Sie sind auch dort erreichbar, wo github.com gesperrt ist:
 
 ➜ [Musterlösungen als Seiten](https://atvantage-academy.github.io/code-template-kubernetes-basics/)
 
-Gebaut werden sie aus den Pull Requests (`.github/workflows/pages.yml`) – bei jedem Push
-auf `main`, täglich und von Hand mit `gh workflow run pages.yml`. Ein Push auf einen
-Lösungsbranch löst keinen Bau aus.
+Gebaut werden sie aus den offenen Pull Requests (`.github/workflows/pages.yml`,
+Generator unter `.github/pages/`) – bei jedem Push auf `main`, bei jeder Änderung an einem
+Pull Request und von Hand mit `gh workflow run pages.yml`. Die lokale Vorschau beschreibt
+[`.github/pages/README-local.md`](.github/pages/README-local.md).
 
 Der Verweis auf den passenden Pull Request steht außerdem in jeder
 Übungsbeschreibung.
