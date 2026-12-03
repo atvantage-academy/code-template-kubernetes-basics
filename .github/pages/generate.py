@@ -305,9 +305,9 @@ def site_base() -> str:
 def main_version(source: Source) -> Version:
   return Version(
     label="Aktueller Stand",
-    title="Musterlösungen Kubernetes und OpenShift",
+    title="Musterlösungen Kubernetes-Grundlagen",
     intro="Startstand auf main – noch ohne Manifeste. Die Musterlösungen stehen in der "
-          "Versionsauswahl: je Übung die Kubernetes-Fassung und ihr OpenShift-Ableger.",
+          "Versionsauswahl, je Übung eine.",
     url=site_base(),
     destination=SITE,
     source=source,
@@ -727,7 +727,7 @@ def render_shell(title: str, version: Version, main_content: str) -> str:
     <header class="project-header py-3 px-3 px-lg-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <div class="small text-body-secondary">Kubernetes / OpenShift</div>
+                <div class="small text-body-secondary">Kubernetes</div>
                 <h1 class="h3 mb-0">{esc(title)}</h1>
             </div>
             <button id="themeToggle" class="btn btn-outline-secondary"
