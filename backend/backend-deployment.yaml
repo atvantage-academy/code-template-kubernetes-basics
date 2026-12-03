@@ -32,3 +32,22 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: POSTGRES_PASSWORD
+          # Die Health-Endpunkte liegen auf dem Management-Port 9000, nicht auf 8080.
+          # Die Startup-Probe gibt dem Start bis zu 150 s (30 × 5 s), meldet aber,
+          # sobald er fertig ist; erst danach laufen Liveness und Readiness.
+          startupProbe:
+            httpGet:
+              path: /q/health/started
+              port: 9000
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /q/health/live
+              port: 9000
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /q/health/ready
+              port: 9000
+            periodSeconds: 5
