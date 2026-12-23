@@ -21,10 +21,12 @@ Diff. Sie sind auch dort erreichbar, wo github.com gesperrt ist:
 
 ➜ [Musterlösungen als Seiten](https://atvantage-academy.github.io/code-template-kubernetes-basics/)
 
-Gebaut werden sie aus den offenen Pull Requests (`.github/workflows/pages.yml`,
-Generator unter `.github/pages/`) – bei jedem Push auf `main`, bei jeder Änderung an einem
-Pull Request und von Hand mit `gh workflow run pages.yml`. Die lokale Vorschau beschreibt
-[`.github/pages/README-local.md`](.github/pages/README-local.md).
+Gebaut werden sie aus den offenen Pull Requests mit dem Werkzeug aus [academy-toolbox](https://github.com/atvantage-academy/academy-toolbox)
+(Aufruf in `.github/workflows/pages.yml`) – bei jedem Push auf `main`, bei jeder Änderung an
+einem Pull Request und von Hand mit `gh workflow run pages.yml`. Die Seite einer Lösung liegt
+unter ihrem Branch, etwa `…/code-template-kubernetes-basics/loesung/backend-deployment/`; Reihenfolge und Titel der
+Lösungen stehen in [`.github/pages/config.yml`](.github/pages/config.yml). Die lokale
+Vorschau beschreibt die [README der Toolbox](https://github.com/atvantage-academy/academy-toolbox#lokale-vorschau).
 
 Der Verweis auf den passenden Pull Request steht außerdem in jeder
 Übungsbeschreibung.

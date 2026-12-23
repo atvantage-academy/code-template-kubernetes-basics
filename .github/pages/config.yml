@@ -1,0 +1,33 @@
+# Seitenfassung der Musterlösungen – Konfiguration für den Generator aus
+# atvantage-academy/academy-toolbox (actions/solution-pages). Fortschreiben mit
+# did solutions config im Konzept-Repo; title, intro, search und der branch je Lösung bleiben.
+
+# Kopf der Startseite.
+title: "Musterlösungen Kubernetes-Grundlagen"
+intro: "Startstand auf main – noch ohne Manifeste. Die Musterlösungen stehen in der Versionsauswahl, je Übung eine."
+
+# Dateiendungen, deren Inhalt die Suche durchsucht. Ohne Angabe: alle Textdateien.
+search: [".yaml", ".yml", ".sql", ".tpl"]
+
+# Die Lösungen in der Reihenfolge der Schulung, mit dem Titel der Übung. Die Seite einer Lösung
+# liegt unter ihrem Branch: …/loesung/«übung»/. Offene PRs aus loesung/…, die hier fehlen, folgen
+# am Ende in der Reihenfolge des Stapels.
+solutions:
+  - branch: "loesung/backend-deployment"
+    title: "Das Backend deployen"
+  - branch: "loesung/frontend-deployment"
+    title: "Das Frontend deployen"
+  - branch: "loesung/konfiguration"
+    title: "Konfiguration in ConfigMaps auslagern"
+  - branch: "loesung/datenbank"
+    title: "Eine PostgreSQL-Datenbank bereitstellen"
+  - branch: "loesung/backend-auf-postgresql"
+    title: "Das Backend auf PostgreSQL umstellen"
+  - branch: "loesung/persistent-volumes"
+    title: "Persistenten Speicher einrichten"
+  - branch: "loesung/health-checks"
+    title: "Health Checks mit Probes"
+  - branch: "loesung/helm-datenbank"
+    title: "Die Datenbank als Helm Chart"
+  - branch: "loesung/helm-backend-frontend"
+    title: "Backend und Frontend als Helm Charts"
