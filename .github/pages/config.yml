@@ -4,6 +4,10 @@
 
 # Kopf der Startseite.
 title: "Musterlösungen Kubernetes-Grundlagen"
+# Zeile über dem Titel jeder Seite.
+subtitle: "Kubernetes"
+# Text im Suchfeld.
+search_placeholder: "Manifeste durchsuchen …"
 intro: "Startstand auf main – noch ohne Manifeste. Die Musterlösungen stehen in der Versionsauswahl, je Übung eine."
 
 # Dateiendungen, deren Inhalt die Suche durchsucht. Ohne Angabe: alle Textdateien.
